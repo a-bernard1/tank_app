@@ -3,6 +3,7 @@
 #include "Motor.hpp"
 #include "Battery.hpp"
 #include "Tank.hpp"
+#include "Transmission.hpp"
 
 
 
@@ -11,11 +12,14 @@ BLEService tankService("19B10000-E8F2-537E-4F6C-D104768A1214"); // Bluetooth® L
 BLEByteCharacteristic switchCharacteristic("19B10001-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite);
 BLEFloatCharacteristic batteryVoltageChar("19B10002-E8F2-537E-4F6C-D104768A1214", BLERead | BLENotify);
 BLEByteCharacteristic speedCharacteristic("19B10003-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite);
+BLECharacteristic turretCharacteristic("19B10004-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite, 4, true);
 
 
 Motor leftMotor(10, 9, 4, 5);
 Motor rightMotor(3, 11, 7, 8);
 Battery battery(A0);
+Transmission transmission(Serial1);
+
 
 Tank tank = Tank(leftMotor, rightMotor, battery);
 
@@ -23,6 +27,7 @@ unsigned long lastBrakeTime=0;
 
 void setup() {
 	Serial.begin(9600);
+	Serial1.begin(57600);
 	tank.begin();
 
     if (!BLE.begin()) {
@@ -39,6 +44,7 @@ void setup() {
 	tankService.addCharacteristic(switchCharacteristic);
 	tankService.addCharacteristic(batteryVoltageChar);
 	tankService.addCharacteristic(speedCharacteristic);
+	tankService.addCharacteristic(turretCharacteristic);
 
 
 	// add service
@@ -81,6 +87,21 @@ void loop() {
 			if(speedCharacteristic.written()){
 				uint8_t newSpeed = speedCharacteristic.value();
 				tank.setSpeed(newSpeed);
+			}
+			if(turretCharacteristic.written()){
+				Serial.println("BLE tourelle en attente");
+				byte order[4];
+
+				int received = turretCharacteristic.readValue(order, sizeof(order));
+
+				if(received==4){
+					int16_t step = ((int16_t)order[1]<<8)|order[2];
+					transmission.sendOrder(order[1], step);
+					Serial.print("ORDER_VALUE: ");
+					Serial.println(order[1]);
+					Serial.print("STEP_VALUE: ");
+					Serial.println(step);
+				}
 			}
 		}
 	}
