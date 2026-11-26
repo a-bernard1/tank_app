@@ -36,3 +36,7 @@ void Transmission::readOrder(byte order[]){
         }
     }  
 }
+
+bool Transmission::decodeOrder(byte order[]){
+    
+}
