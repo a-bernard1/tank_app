@@ -16,6 +16,7 @@ class Transmission{
 
         void sendOrder(byte command, int16_t step);
         void readOrder(byte order[]);
+        bool decodeOrder(byte order[]); 
 };
 
 
