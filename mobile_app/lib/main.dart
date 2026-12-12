@@ -4,6 +4,8 @@ import 'screens/control_screen.dart';
 import 'bluetoothServices/bluetooth_services.dart';
 import 'widgets/tank_status_bar.dart';
 import 'package:flutter/services.dart';
+import 'appSettings/version_controller.dart';
+import 'screens/modernized_control_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -34,7 +36,14 @@ class MyApp extends StatelessWidget {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: const ControlScreen(),
+      home: ValueListenableBuilder<bool>(
+          valueListenable: appVersionController,
+          builder: (context, isModern, _) {
+            return isModern
+                ? const ModernizedControlScreen()
+                : const ControlScreen();
+          }
+      )
     );
   }
 }
