@@ -3,6 +3,7 @@ import 'package:tank_app/bluetoothServices/bluetooth_services.dart';
 import 'package:tank_app/screens/bluetooth_devices_screen.dart';
 import '../theme/styles.dart';
 import '../main.dart';
+import '../appSettings/version_controller.dart';
 
 class TankStatusBar extends StatelessWidget {
   final Widget child;
@@ -31,6 +32,20 @@ class TankStatusBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+
+              ValueListenableBuilder(
+                  valueListenable: appVersionController,
+                  builder: (context, isModern, _){
+                    return IconButton(
+                      icon: Icon(
+                        isModern ? Icons.vibration : Icons.settings_backup_restore,
+                        color: isModern ? AppColors.techGreen : Colors.grey,
+                        size: screenWidth*0.03,
+                      ),
+                      onPressed: () => appVersionController.toggleVersion(),
+                    );
+                  }
+              ),
             IconButton(
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
