@@ -35,10 +35,7 @@ class _FiringScreenState extends State<FiringScreen> {
                   ),
                   child: Text("tank control", style: buttonTextStyle),
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ControlScreen()),
-                    );
+                    Navigator.pop(context);
                   },
                 ),
               ],
