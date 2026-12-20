@@ -14,6 +14,7 @@ class BluetoothManager {
   BluetoothCharacteristic? _batteryCharacteristic;
   BluetoothCharacteristic? _speedCharacteristic;
   BluetoothCharacteristic? _turretCommandCharacteristic;
+  BluetoothCharacteristic? _joystickCommandCharacteristic;
 
   final String targetDeviceName = "MOUHAHA";
 
@@ -28,6 +29,9 @@ class BluetoothManager {
 
   final Guid turretCommandUuid = Guid("19B10000-E8F2-537E-4F6C-D104768A1214");
   final Guid turretCommandCharacteristicUuid = Guid("19B10004-E8F2-537E-4F6C-D104768A1214");
+
+  final Guid joystickCommandUuid = Guid("19B10000-E8F2-537E-4F6C-D104768A1214");
+  final Guid joystickCommandCharacteristicUuid = Guid("19B10005-E8F2-537E-4F6C-D104768A1214");
 
   final StreamController<double> _batteryStreamController = StreamController<double>.broadcast();
   Stream<double> get batteryStream => _batteryStreamController.stream;
@@ -118,6 +122,9 @@ class BluetoothManager {
           if(characteristic.uuid == speedCharacteristicUuid){
             _speedCharacteristic = characteristic;
           }
+          if(characteristic.uuid == joystickCommandCharacteristicUuid){
+            _joystickCommandCharacteristic = characteristic;
+          }
         }
       }
     }
@@ -198,5 +205,22 @@ class BluetoothManager {
       step & 0xFF
     ];
     await _turretCommandCharacteristic!.write(frame);
+  }
+
+  Future<void> sendCommand(int x, int y) async{
+    if(_joystickCommandCharacteristic != null){
+      try{
+        final ByteData byteData = ByteData(2);
+        byteData.setInt8(0, x);
+        byteData.setInt8(1, y);
+
+        await _joystickCommandCharacteristic!.write(
+          byteData.buffer.asUint8List(),
+          withoutResponse: true,
+        );
+      } catch(e){
+        print("erreur envoi joystick : $e");
+      }
+    }
   }
 }
