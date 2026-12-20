@@ -94,9 +94,9 @@ class _ControlScreenState extends State<ControlScreen> {
                   backgroundColor: AppColors.buttonBackground,
                 ),
                 child: Text(
-                  "gun control",
-                  textAlign: TextAlign.center,
-                  style: buttonTextStyle
+                    "gun control",
+                    textAlign: TextAlign.center,
+                    style: buttonTextStyle
                 ),
                 onPressed: () {
                   Navigator.push(context,
