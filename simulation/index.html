@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur MOUHAHA</title>
+<style>
+:root{color-scheme:light;--bg:#e8eadf;--ink:#23281c;--hull:#69734d;--track:#2e3128}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1d2118;--ink:#e6e8da;--hull:#56603f;--track:#0f110c}}
+body{margin:0 auto;max-width:640px;padding:16px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+canvas{width:100%}
+pre{height:260px;overflow:auto;border:1px solid var(--hull);padding:8px;font-size:12px}
+label,button{margin-right:12px}
+</style></head><body>
+<h1>MOUHAHA</h1>
+<p id="status">Lance fake_tank.py, la page s’y connecte toute seule.</p>
+<canvas id="c" width="600" height="340"></canvas>
+<p><label>Batterie <input id="v" type="range" min="9" max="12.6" step="0.1" value="12.6"> <output id="vo">12.6</output> V</label>
+<button id="reset">Redémarrer la carte</button></p>
+<pre id="log"></pre>
+<script>
+const $=id=>document.getElementById(id), g=$('c').getContext('2d');
+let s={l:0,r:0}, off=[0,0], ws, prev=performance.now();
+function connect(){
+  ws=new WebSocket('ws://localhost:8765');
+  ws.onopen=()=>ws.send(JSON.stringify({volts:+$('v').value}));
+  ws.onmessage=e=>{
+    s=JSON.parse(e.data);
+    $('status').textContent=(s.linked?'App connectée':'App non connectée')+', consigne '+s.speed+(s.low?', batterie critique':'');
+    if(s.logs.length){const p=$('log');p.textContent=(p.textContent+s.logs.join('\n')+'\n').slice(-8000);p.scrollTop=p.scrollHeight}
+  };
+  ws.onclose=()=>{s={l:0,r:0};$('status').textContent='Script arrêté, nouvelle tentative…';setTimeout(connect,1000)};
+}
+$('v').oninput=()=>{$('vo').value=$('v').value;ws.send(JSON.stringify({volts:+$('v').value}))};
+$('reset').onclick=()=>ws.send('{"reset":true}');
+function draw(t){
+  const dt=Math.min(t-prev,50)/1000, css=n=>getComputedStyle(document.body).getPropertyValue(n);
+  prev=t; g.clearRect(0,0,600,340);
+  g.fillStyle=css('--hull'); g.fillRect(220,50,160,240);
+  [s.l,s.r].forEach((v,i)=>{
+    const x=i?390:130;
+    off[i]=(off[i]-v*dt+30)%30;
+    g.fillStyle=css('--track'); g.fillRect(x,20,80,300);
+    g.fillStyle=css('--hull');
+    for(let y=20+(off[i]+30)%30;y<312;y+=30) g.fillRect(x+6,y,68,8);
+    g.fillStyle=css('--ink'); g.font='20px system-ui'; g.textAlign='center';
+    const xt=i?535:65;
+    g.fillText(i?'Droite':'Gauche',xt,140);
+    g.fillText(v>0?'▲ avant':v<0?'▼ arrière':'arrêt',xt,175);
+    g.fillText('PWM '+Math.abs(v),xt,210);
+  });
+  requestAnimationFrame(draw);
+}
+connect(); requestAnimationFrame(draw);
+</script></body></html>
