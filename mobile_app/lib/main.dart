@@ -18,6 +18,8 @@ void main() async {
 
   BluetoothManager().start();
 
+  await appVersionController.loadSettings();
+
   runApp(const MyApp());
 }
 
