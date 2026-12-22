@@ -51,7 +51,7 @@ class _FiringScreenState extends State<FiringScreen> {
                         backgroundColor: AppColors.buttonBackground,
                       ),
                       onPressed: () {
-                        BluetoothManager().sendOrder(2, 100);
+                        //BluetoothManager().sendOrder(2, 100);
                       },
                       child: Text(rotaValue[i], style: buttonTextStyle),
                     ),
