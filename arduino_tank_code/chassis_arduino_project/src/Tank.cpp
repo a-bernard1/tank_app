@@ -91,6 +91,35 @@ void Tank::move(Direction dir, uint8_t speed){
     currentSpeed = speed;
 }
 
+
+void Tank::joystickMove(int8_t l_IN, int8_t r_IN){
+    joy_t = millis();
+    if(batteryTooLow){
+        movStop();
+        return;
+    }else{
+        int l=constrain(l_IN*2, -255, 255);
+        int r=constrain(r_IN*2, -255, 255);
+        Serial.print("l = ");
+        Serial.println(l);
+        Serial.print("r = ");
+        Serial.println(r);
+
+        current=Direction::None;
+        signedValue(left, l);
+        signedValue(right, r);
+    }
+}
+
+void Tank::signedValue(Motor& m, int v){
+    if(v>0){
+        m.forward(v);
+    } else if(v<0){
+        m.backward(-v);
+    } else m.stop();
+}
+
+
 void Tank::rotate(bool dirRotation, uint8_t speed){
     if(dirRotation){
         left.backward(speed);
@@ -105,12 +134,16 @@ void Tank::rotate(bool dirRotation, uint8_t speed){
 void Tank::update(){
     left.updateBrake();
     right.updateBrake();
-
     
     battery.measureVoltage();
 
     if(battery.isCritical()){
         movStop();
         batteryTooLow = true;
+    }
+
+    if(joy_t && millis()-joy_t>JOY_TIMEOUT){
+        joy_t=0;
+        Tank::movStop();
     }
 }

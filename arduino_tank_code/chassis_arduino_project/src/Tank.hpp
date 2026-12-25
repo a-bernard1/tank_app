@@ -1,6 +1,7 @@
 #pragma once
 #ifndef DEF_TANK
 #define DEF_TANK
+#define JOY_TIMEOUT 400
 
 #include <Arduino.h>
 #include "Motor.hpp"
@@ -27,6 +28,7 @@ class Tank{
         uint8_t speed = 150;
         uint8_t currentSpeed = speed;
         bool batteryTooLow = false;
+        unsigned long joy_t=0;
 
     public: 
         Tank(Motor& l, Motor& r, Battery& b);
@@ -40,6 +42,10 @@ class Tank{
         Direction command(uint8_t cmd);
 
         void move(Direction dir, uint8_t speed);
+
+        void joystickMove(int8_t l, int8_t r);
+
+        void signedValue(Motor& m, int v);
 
         void movStop();
 
