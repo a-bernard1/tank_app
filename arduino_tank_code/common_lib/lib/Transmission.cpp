@@ -1,5 +1,4 @@
 #include "Transmission.hpp"
-#define HEADER_MESSAGE 0xAA
 
 Transmission::Transmission(Stream& serial) :
     serial(serial){}
@@ -8,33 +7,35 @@ Transmission::Transmission(Stream& serial) :
 void Transmission::begin(long speed){
 }
 
-void Transmission::sendOrder(byte command, int16_t step){
-    byte order[4];
+void Transmission::sendOrder(int16_t rotation, int16_t elevation){
+    byte order[6];
     order[0] = HEADER_MESSAGE;
-    order[1] = command;
-    order[2] = (step >> 8) & 0xFF;
-    order[3] = step & 0xFF;
-    serial.write(order, 4);
+    order[1] = (rotation>>8) & 0xFF;
+    order[2] = rotation & 0xFF;
+    order[3] = (elevation >> 8) & 0xFF;
+    order[4] = elevation & 0xFF;
+    order[5] = order[1]^order[2]^order[3]^order[4];
+    serial.write(order, 6);
 }
 
 
-void Transmission::readOrder(byte order[]){
-    order[0] = 0;
-    while(serial.available()>0){
+bool Transmission::readOrder(byte order[]){
+    bool received=false;
+    while(serial.available()>=6){
         if(serial.peek() != HEADER_MESSAGE){
             serial.read();
-        }else{
-            if(serial.available()>=4){
-                serial.read();
-                order[0] = serial.read();
-                order[1] = serial.read();
-                order[2] = serial.read();
-                return;
-            }else{
-                return;
-            }
+            continue;
         }
-    }  
+        byte f[6];
+        for(byte i=0; i<6; i++){
+            f[i]=serial.read();
+        }
+        if((f[1]^f[2]^f[3]^f[4])==f[5]){
+            memcpy(order, f+1, 4);
+            received=true;
+        }
+    }
+    return received;
 }
 
 bool Transmission::decodeOrder(byte order[]){

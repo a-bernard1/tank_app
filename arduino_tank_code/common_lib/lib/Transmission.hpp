@@ -1,5 +1,6 @@
 #ifndef DEF_TRANSMISSION
 #define DEF_TRANSMISSION
+#define HEADER_MESSAGE 0xAA
 
 //#include <cstdint>
 #include <Arduino.h>
@@ -14,8 +15,8 @@ class Transmission{
 
         void begin(long speed);
 
-        void sendOrder(byte command, int16_t step);
-        void readOrder(byte order[]);
+        void sendOrder(int16_t rotation, int16_t elevation);
+        bool readOrder(byte order[]);
         bool decodeOrder(byte order[]); 
 };
 
