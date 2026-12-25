@@ -12,7 +12,8 @@ BLEService tankService("19B10000-E8F2-537E-4F6C-D104768A1214"); // Bluetooth® L
 BLEByteCharacteristic switchCharacteristic("19B10001-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite);
 BLEFloatCharacteristic batteryVoltageChar("19B10002-E8F2-537E-4F6C-D104768A1214", BLERead | BLENotify);
 BLEByteCharacteristic speedCharacteristic("19B10003-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite);
-BLECharacteristic turretCharacteristic("19B10004-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite, 4, true);
+BLECharacteristic turretCharacteristic("19B10004-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite | BLEWriteWithoutResponse, 4, true);
+BLECharacteristic joystickCharacteristic("19B10005-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite | BLEWriteWithoutResponse, 2, true);
 
 
 Motor leftMotor(10, 9, 4, 5);
@@ -26,8 +27,8 @@ Tank tank = Tank(leftMotor, rightMotor, battery);
 unsigned long lastBrakeTime=0;
 
 void setup() {
-	Serial.begin(9600);
-	Serial1.begin(57600);
+	Serial.begin(115200);
+	Serial1.begin(19200);
 	tank.begin();
 
     if (!BLE.begin()) {
@@ -45,6 +46,7 @@ void setup() {
 	tankService.addCharacteristic(batteryVoltageChar);
 	tankService.addCharacteristic(speedCharacteristic);
 	tankService.addCharacteristic(turretCharacteristic);
+	tankService.addCharacteristic(joystickCharacteristic);
 
 
 	// add service
@@ -84,6 +86,15 @@ void loop() {
 				Direction dir = tank.command(cmd_received); 
 				tank.move(dir, tank.getSpeed());
 			}
+			if(joystickCharacteristic.written()){
+				byte command[2];
+				int received=joystickCharacteristic.readValue(command, sizeof(command));
+				if(received==2){
+					int8_t l=command[0];
+					int8_t r=command[1];
+					tank.joystickMove(l, r);
+				}
+			}
 			if(speedCharacteristic.written()){
 				uint8_t newSpeed = speedCharacteristic.value();
 				tank.setSpeed(newSpeed);
@@ -95,12 +106,13 @@ void loop() {
 				int received = turretCharacteristic.readValue(order, sizeof(order));
 
 				if(received==4){
-					int16_t step = ((int16_t)order[1]<<8)|order[2];
-					transmission.sendOrder(order[1], step);
-					Serial.print("ORDER_VALUE: ");
-					Serial.println(order[1]);
-					Serial.print("STEP_VALUE: ");
-					Serial.println(step);
+					int16_t rotation = ((int16_t)order[0]<<8)|order[1];
+					int16_t elevation = ((int16_t)order[2]<<8)|order[3];
+					transmission.sendOrder(rotation, elevation);
+					Serial.print("ROTA : ");
+					Serial.println(rotation);
+					Serial.print("ELEV : ");
+					Serial.println(elevation);
 				}
 			}
 		}
