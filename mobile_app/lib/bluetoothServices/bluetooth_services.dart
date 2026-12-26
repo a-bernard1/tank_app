@@ -122,6 +122,10 @@ class BluetoothManager {
           if(characteristic.uuid == speedCharacteristicUuid){
             _speedCharacteristic = characteristic;
           }
+          if(characteristic.uuid == turretCommandCharacteristicUuid){
+            _turretCommandCharacteristic = characteristic;
+            print("Turret characteristic ready");
+          }
           if(characteristic.uuid == joystickCommandCharacteristicUuid){
             _joystickCommandCharacteristic = characteristic;
           }
@@ -195,16 +199,22 @@ class BluetoothManager {
     await _commandCharacteristic?.write([0x08]);
   }
 
-  Future<void> sendOrder(int command, int step) async{
-    if(_turretCommandCharacteristic == null) return;
+  Future<void> sendTurretOrder(int rotation, int elevation) async{
+    if(_turretCommandCharacteristic != null){
+      try{
+        final ByteData byteData = ByteData(4);
+        byteData.setInt16(0, rotation, Endian.big);
+        byteData.setInt16(2, elevation, Endian.big);
 
-    List<int> frame = [
-      0xAA,
-      command,
-      (step >> 8 ) & 0xFF,
-      step & 0xFF
-    ];
-    await _turretCommandCharacteristic!.write(frame);
+
+        await _turretCommandCharacteristic!.write(
+          byteData.buffer.asInt8List(),
+          withoutResponse: true
+        );
+      } catch(e){
+        print("erreur envoi tourelle : $e");
+      }
+    }
   }
 
   Future<void> sendCommand(int x, int y) async{
@@ -215,7 +225,7 @@ class BluetoothManager {
         byteData.setInt8(1, y);
 
         await _joystickCommandCharacteristic!.write(
-          byteData.buffer.asUint8List(),
+          byteData.buffer.asInt8List(),
           withoutResponse: true,
         );
       } catch(e){
