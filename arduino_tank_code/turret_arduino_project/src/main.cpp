@@ -11,7 +11,7 @@ Transmission transmission(serial);
 
 void setup() {
     Serial.begin(9600);
-    serial.begin(57600); 
+    serial.begin(19200); 
 
     stepper1.setMaxSpeed(500.0);
     stepper1.setAcceleration(300.0);
@@ -22,48 +22,18 @@ void setup() {
 }
 
 void loop() {
-    byte order[3]={0,0,0};
+    byte order[4]={0,0,0,0};
 
-    transmission.readOrder(order);
+    if(transmission.readOrder(order)){
 
-    if(order[0]!=0){
+        int16_t rotation = 0;
+        int16_t elevation = 0;
 
-        int16_t step = 0;
+        rotation = 4*((int16_t)(order[0]<<8) | order[1]);
+        elevation = 4*((int16_t)(order[2]<<8) | order[3]);
 
-        step = (int16_t)(order[1]<<8) | order[2];
-
-        switch (order[0])
-            {
-            case 1:
-                Serial.println("Commande : Moteur 1 | absolu");
-                Serial.print("Mouvement du moteur 1 vers la position ");
-                Serial.println(step);
-                stepper1.moveTo(step);
-                break;
-            case 2:
-                Serial.println("Commande : Moteur 1 | relatif");
-                Serial.print("Mouvement du moteur 1 de ");
-                Serial.print(step);
-                Serial.println("pas");
-                stepper1.move(step);
-                break;
-            case 3:
-                Serial.println("Commande : Moteur 2 | absolu");
-                Serial.print("Mouvement du moteur 1 vers la position ");
-                Serial.println(step);
-                stepper2.moveTo(step);
-                break;
-            case 4:
-                Serial.println("Commande : Moteur 2 | relatif");
-                Serial.print("Mouvement du moteur 2 de ");
-                Serial.print(step);
-                Serial.println("pas");
-                stepper2.move(step);
-                break;    
-            default:
-                break;
-            }
-
+        stepper1.move(elevation);
+        stepper2.move(rotation);
     }
 
     if(stepper1.distanceToGo()!=0){
