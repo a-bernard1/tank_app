@@ -100,29 +100,20 @@ class _ModernizedControlScreenState extends State<ModernizedControlScreen> {
                         }
 
                         double transition = max(0, min(1, 1-alpha*y/0.2));
-                        if(x!=0){
-                          double rotaL=127.5*x.sign;
-                          double rotaR=127.5*-x.sign;
 
-                          l=(((1-transition)*l+transition*rotaL)/2).round().clamp(-127, 127);
-                          r=(((1-transition)*r+transition*rotaR)/2).round().clamp(-127, 127);
-                        }
+                        double rotaL=127.5*x.sign;
+                        double rotaR=127.5*-x.sign;
+
+                        l=(((1-transition)*l+transition*rotaL)*0.7).round().clamp(-127, 127);
+                        r=(((1-transition)*r+transition*rotaR)*0.7).round().clamp(-127, 127);
+
                         BluetoothManager().sendCommand(l, r);
+                      } else{
+                        BluetoothManager().sendCommand(0, 0);
                       }
-
-
-
-
-
-
-
-
-                      //print("x : $x");
-                      //print("y : $y");
                     },
                     includeInitialAnimation: false,
                   ),
-
               ],
             ),
             const Spacer(),
@@ -165,16 +156,15 @@ class _ModernizedControlScreenState extends State<ModernizedControlScreen> {
                         gapAngle: 0.07
                     ),
                   ),
-                  period: const Duration(milliseconds: 500),
+                  period: const Duration(milliseconds: 50),
                   listener: (details) {
                     double x = details.x;
                     double y = details.y;
 
-                    int rotationCmd = (x * 127).round();
-                    int elevationCmd = (y * 127).round();
+                    int rotation = (x*20).round();
+                    int elevation = (y*20).round();
 
-                    print("Rotation : $rotationCmd");
-                    print("Rotation : $elevationCmd");
+                    BluetoothManager().sendTurretOrder(rotation, elevation);
                   },
                   includeInitialAnimation: false,
                 ),
