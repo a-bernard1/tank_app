@@ -7,10 +7,9 @@ import 'package:tank_app/screens/settings_screen.dart';
 
 class TankStatusBar extends StatelessWidget {
   final Widget child;
-
   final BluetoothManager bluetoothManager = BluetoothManager();
 
-  TankStatusBar({required this.child});
+  TankStatusBar({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -18,112 +17,106 @@ class TankStatusBar extends StatelessWidget {
     final screenWidth = screenSize.width;
     final screenHeight = screenSize.height;
 
-    String textState;
-    bool isConnected = false;
-    IconData batteryIcon;
-    Color batteryIconColor;
-
-
-    //@override
-    //void initState
-
     return Column(
       children: [
         Container(
           height: screenHeight * 0.1,
           color: Colors.black,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                icon: Icon(Icons.bluetooth,
-                    color: Colors.blueAccent, size: screenWidth * 0.034),
-                onPressed: () {
-                  navigatorKey.currentState?.push(
-                    MaterialPageRoute(
-                      builder: (context) => const BluetoothDevicesScreen(),
-                    ),
-                  );
-                },
-              ),
-              Center(
-                  child: StreamBuilder<double>(
-                stream: bluetoothManager.batteryStream,
-                initialData: -1,
-                builder: (context, snapshot) {
-                  double batteryLevel = snapshot.data ?? 0;
-                  if (isConnected) {
-                    if (batteryLevel > 10.5) {
-                      batteryIcon = Icons.battery_std;
-                      batteryIconColor = AppColors.techGreen;
-                    } else {
-                      batteryIcon = Icons.battery_alert;
-                      batteryIconColor = AppColors.techRed;
-                    }
-                  } else {
-                    batteryIcon = Icons.battery_unknown;
-                    batteryIconColor = AppColors.widgetText;
-                  }
+          child: StreamBuilder<bool>(
+            stream: bluetoothManager.connectionStateStream,
+            initialData: bluetoothManager.isConnected,
+            builder: (context, connectionSnapshot) {
+              final bool isConnected = connectionSnapshot.data ?? false;
+              final String textState = isConnected ? "CONNECTED" : "DISCONNECTED";
 
-                  return Row(
-                    children: [
-                      Icon(batteryIcon, color: batteryIconColor),
-                      SizedBox(width: screenWidth * 0.006),
-                      Text(
-                        isConnected && batteryLevel > 0
-                            ? "${batteryLevel.toStringAsFixed(2)} V"
-                            : "-- V",
-                        style: TextStyle(
-                          decoration: TextDecoration.none,
-                          color: AppColors.widgetText,
-                          fontSize: screenWidth * 0.023,
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: Icon(Icons.bluetooth,
+                        color: Colors.blueAccent, size: screenWidth * 0.034),
+                    onPressed: () {
+                      navigatorKey.currentState?.push(
+                        MaterialPageRoute(
+                          builder: (context) => const BluetoothDevicesScreen(),
                         ),
-                      ),
-                    ],
-                  );
-                },
-              )),
-              SizedBox(width: screenWidth * 0.06),
-              StreamBuilder(
-                stream: bluetoothManager.connectionStateStream,
-                initialData: bluetoothManager.isConnected,
-                builder: (context, snapshot) {
-                  bool connected = snapshot.data ?? false;
-                  if (connected) {
-                    textState = "CONNECTED";
-                    isConnected = true;
-                  } else {
-                    textState = "DISCONNECTED";
-                    isConnected = false;
-                  }
+                      );
+                    },
+                  ),
 
-                  return Text(
+                  Center(
+                    child: StreamBuilder<double>(
+                      stream: bluetoothManager.batteryStream,
+                      initialData: -1,
+                      builder: (context, batterySnapshot) {
+                        double batteryLevel = batterySnapshot.data ?? -1;
+                        IconData batteryIcon;
+                        Color batteryIconColor;
+
+                        if (isConnected && batteryLevel >= 0) {
+                          if (batteryLevel > 10.5) {
+                            batteryIcon = Icons.battery_std;
+                            batteryIconColor = AppColors.techGreen;
+                          } else {
+                            batteryIcon = Icons.battery_alert;
+                            batteryIconColor = AppColors.techRed;
+                          }
+                        } else {
+                          batteryIcon = Icons.battery_unknown;
+                          batteryIconColor = AppColors.widgetText;
+                        }
+
+                        return Row(
+                          children: [
+                            Icon(batteryIcon, color: batteryIconColor),
+                            SizedBox(width: screenWidth * 0.006),
+                            Text(
+                              (isConnected && batteryLevel >= 0)
+                                  ? "${batteryLevel.toStringAsFixed(2)} V"
+                                  : "-- V",
+                              style: TextStyle(
+                                decoration: TextDecoration.none,
+                                color: AppColors.widgetText,
+                                fontSize: screenWidth * 0.023,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+
+                  SizedBox(width: screenWidth * 0.06),
+
+                  Text(
                     textState,
                     style: TextStyle(
-                        decoration: TextDecoration.none,
-                        color:
-                            connected ? AppColors.techGreen : AppColors.techRed,
-                        fontSize: screenWidth * 0.023,
-                        fontWeight: FontWeight.bold,
-                        fontStyle: FontStyle.italic),
-                  );
-                },
-              ),
-              IconButton(
-                  icon: const Icon(
-                    Icons.settings,
-                    color: AppColors.widgetText,
+                      decoration: TextDecoration.none,
+                      color: isConnected ? AppColors.techGreen : AppColors.techRed,
+                      fontSize: screenWidth * 0.023,
+                      fontWeight: FontWeight.bold,
+                      fontStyle: FontStyle.italic,
+                    ),
                   ),
-                  onPressed: () {
-                    navigatorKey.currentState?.push(
-                      MaterialPageRoute(
-                        builder: (context) => const SettingsScreen(),
-                      ),
-                    );
-                  })
-            ],
+
+                  IconButton(
+                    icon: const Icon(
+                      Icons.settings,
+                      color: AppColors.widgetText,
+                    ),
+                    onPressed: () {
+                      navigatorKey.currentState?.push(
+                        MaterialPageRoute(
+                          builder: (context) => const SettingsScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              );
+            },
           ),
         ),
         Expanded(child: child),
