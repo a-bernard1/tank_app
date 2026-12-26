@@ -15,6 +15,7 @@ class BluetoothManager {
   BluetoothCharacteristic? _speedCharacteristic;
   BluetoothCharacteristic? _turretCommandCharacteristic;
   BluetoothCharacteristic? _joystickCommandCharacteristic;
+  BluetoothCharacteristic? _laserCommandCharacteristic;
 
   final String targetDeviceName = "MOUHAHA";
 
@@ -32,6 +33,9 @@ class BluetoothManager {
 
   final Guid joystickCommandUuid = Guid("19B10000-E8F2-537E-4F6C-D104768A1214");
   final Guid joystickCommandCharacteristicUuid = Guid("19B10005-E8F2-537E-4F6C-D104768A1214");
+
+  final Guid laserCommandUuid = Guid("19B10000-E8F2-537E-4F6C-D104768A1214");
+  final Guid laserCommandCharacteristicUuid = Guid("19B10006-E8F2-537E-4F6C-D104768A1214");
 
   final StreamController<double> _batteryStreamController = StreamController<double>.broadcast();
   Stream<double> get batteryStream => _batteryStreamController.stream;
@@ -128,6 +132,9 @@ class BluetoothManager {
           }
           if(characteristic.uuid == joystickCommandCharacteristicUuid){
             _joystickCommandCharacteristic = characteristic;
+          }
+          if(characteristic.uuid == laserCommandCharacteristicUuid){
+            _laserCommandCharacteristic = characteristic;
           }
         }
       }
@@ -232,5 +239,14 @@ class BluetoothManager {
         print("erreur envoi joystick : $e");
       }
     }
+  }
+
+  void laserON() async{
+    await _laserCommandCharacteristic?.write([0x01]);
+    print("c tipar");
+  }
+  void laserOFF() async{
+    await _laserCommandCharacteristic?.write([0x00]);
+    print("c tipar 2");
   }
 }
