@@ -1,12 +1,11 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:tank_app/bluetoothServices/bluetooth_services.dart';
 import 'package:tank_app/theme/styles.dart';
-import '../appSettings/version_controller.dart';
 import 'package:flutter_joystick/flutter_joystick.dart';
 import 'package:tank_app/widgets/circle_arrows_ring.dart';
 import 'package:tank_app/widgets/crosshair_ring.dart';
+import 'package:tank_app/widgets/ReleaseButton.dart';
 
 class ModernizedControlScreen extends StatefulWidget {
   const ModernizedControlScreen({super.key});
@@ -25,14 +24,6 @@ class _ModernizedControlScreenState extends State<ModernizedControlScreen> {
 
     final buttonTextStyle = Theme.of(context).textTheme.labelLarge;
     double DEADZONE = 0.10;
-
-    void printPressed(){
-      print("appuyé");
-    }
-
-    void printReleased(){
-      print("relaché");
-    }
 
     return Scaffold(
       body: Container(
@@ -119,22 +110,24 @@ class _ModernizedControlScreenState extends State<ModernizedControlScreen> {
             const Spacer(),
             Column(
               children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.buttonBackground,
-                  ),
-                  onPressed: printPressed,
+                Releasebutton(
+                  onPress: (){
+                    BluetoothManager().laserON();
+                  },
+                  onRelease: () {
+                    BluetoothManager().laserOFF();
+                  },
                   child: SizedBox(
                     width: screenWidth*0.14,
                     height: screenHeight*0.20,
-                    child: Center(
+                    child: const Center(
                       child: Text(
-                          "LASER",
-                          style: buttonTextStyle
+                        "LASER",
+                        ),
                       ),
                     ),
                   ),
-                ),
+
                 const Spacer(),
                 Joystick(
                   stick: CircleAvatar(
