@@ -14,6 +14,7 @@ BLEFloatCharacteristic batteryVoltageChar("19B10002-E8F2-537E-4F6C-D104768A1214"
 BLEByteCharacteristic speedCharacteristic("19B10003-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite);
 BLECharacteristic turretCharacteristic("19B10004-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite | BLEWriteWithoutResponse, 4, true);
 BLECharacteristic joystickCharacteristic("19B10005-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite | BLEWriteWithoutResponse, 2, true);
+BLEByteCharacteristic laserCharacteristic("19B10006-E8F2-537E-4F6C-D104768A1214", BLERead | BLEWrite);
 
 
 Motor leftMotor(10, 9, 4, 5);
@@ -47,6 +48,7 @@ void setup() {
 	tankService.addCharacteristic(speedCharacteristic);
 	tankService.addCharacteristic(turretCharacteristic);
 	tankService.addCharacteristic(joystickCharacteristic);
+	tankService.addCharacteristic(laserCharacteristic);
 
 
 	// add service
@@ -56,6 +58,7 @@ void setup() {
 	switchCharacteristic.writeValue(0);
 	batteryVoltageChar.writeValue(12.6);
 	speedCharacteristic.writeValue(150);
+	laserCharacteristic.writeValue(0);
 
 	// start advertising
 	BLE.advertise();
@@ -114,6 +117,11 @@ void loop() {
 					Serial.print("ELEV : ");
 					Serial.println(elevation);
 				}
+			}
+			if(laserCharacteristic.written()){
+				Serial.println("ordre laser reçu");
+				int order = laserCharacteristic.value();
+				transmission.sendOneByteOrder(order);
 			}
 		}
 	}
